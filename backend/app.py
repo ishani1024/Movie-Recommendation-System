@@ -49,17 +49,38 @@ selected_movie = st.selectbox(
 )
 
 
+
 if st.button('Recommend'):
     names, posters = recommend(selected_movie)
 
     for name, poster in zip(names, posters):
 
-        col1, col2 = st.columns([1, 2.5], vertical_alignment="center")
-
-        with col1:
-            st.image(poster, width=110)
-
-        with col2:
-            st.subheader(name)
+        st.markdown(
+            f"""
+            <div style="
+                display: flex;
+                align-items: center;
+                gap: 20px;
+                margin-bottom: 25px;
+                padding: 10px;
+            ">
+                <img src="{poster}" style="
+                    width: 100px;
+                    height: 145px;
+                    object-fit: cover;
+                    border-radius: 8px;
+                    flex-shrink: 0;
+                ">
+                <div style="
+                    font-size: 22px;
+                    font-weight: 600;
+                ">
+                    {name}
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
         st.divider()
+
