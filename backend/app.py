@@ -3,8 +3,13 @@ import streamlit as st
 import pickle
 import requests
 
-movies_list = pickle.load(open('movies.pkl', 'rb'))
-similarity = pickle.load(open('similarity.pkl', 'rb'))
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+movies_list = pickle.load(open(os.path.join(BASE_DIR, 'movies.pkl'), 'rb'))
+
+similarity = pickle.load(open(os.path.join(BASE_DIR, 'similarity.pkl'), 'rb'))
 
 movie_names = movies_list['title'].values
 
