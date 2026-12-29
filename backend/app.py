@@ -48,27 +48,18 @@ selected_movie = st.selectbox(
     movie_names
 )
 
+
 if st.button('Recommend'):
     names, posters = recommend(selected_movie)
 
-    col1, col2, col3, col4, col5 = st.columns(5)
+    for name, poster in zip(names, posters):
 
-    with col1:
-        st.write(names[0])
-        st.image(posters[0], width="stretch")
+        col1, col2 = st.columns([1, 2.5], vertical_alignment="center")
 
-    with col2:
-        st.write(names[1])
-        st.image(posters[1], width="stretch")
+        with col1:
+            st.image(poster, width=110)
 
-    with col3:
-        st.write(names[2])
-        st.image(posters[2], width="stretch")
+        with col2:
+            st.subheader(name)
 
-    with col4:
-        st.write(names[3])
-        st.image(posters[3], width="stretch")
-
-    with col5:
-        st.write(names[4])
-        st.image(posters[4],width="stretch")
+        st.divider()
