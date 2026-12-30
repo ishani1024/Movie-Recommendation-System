@@ -2,7 +2,6 @@
 import streamlit as st
 import pickle
 import requests
-
 import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -14,13 +13,34 @@ similarity = pickle.load(open(os.path.join(BASE_DIR, 'similarity.pkl'), 'rb'))
 movie_names = movies_list['title'].values
 
 st.set_page_config(layout="wide")
+
+with open(os.path.join(BASE_DIR, 'style.css')) as f:
+    st.markdown(
+        f"<style>{f.read()}</style>",
+        unsafe_allow_html=True
+    )
+
 st.title('Movie Recommendation System')
 
 
 def fetch_poster(movie_id):
-    response=requests.get('https://api.themoviedb.org/3/movie/{}?api_key=654b8d8627ff2ba70662cee519b2f5e9&language=en-US'.format(movie_id))
-    data=response.json()
-    return "https://image.tmdb.org/t/p/w500/"+data['poster_path']
+    try:
+        response = requests.get(
+            'https://api.themoviedb.org/3/movie/{}?api_key=654b8d8627ff2ba70662cee519b2f5e9&language=en-US'.format(movie_id),
+            timeout=15
+        )
+        response.raise_for_status()
+        data = response.json()
+
+        if data.get('poster_path'):
+            return "https://image.tmdb.org/t/p/w500/" + data['poster_path']
+
+        return ""
+
+    except requests.exceptions.RequestException:
+        return ""
+
+
 def recommend(movie):
     movie_index = movies_list[movies_list['title'] == movie].index[0]
 
@@ -40,7 +60,7 @@ def recommend(movie):
         recommended_movies.append(movies_list.iloc[i[0]].title)
         recommended_movies_posters.append(fetch_poster(movie_id))
 
-    return recommended_movies,recommended_movies_posters
+    return recommended_movies, recommended_movies_posters
 
 
 selected_movie = st.selectbox(
@@ -49,38 +69,21 @@ selected_movie = st.selectbox(
 )
 
 
-
 if st.button('Recommend'):
+
     names, posters = recommend(selected_movie)
+
+    movie_html = '<div class="movie-container">'
 
     for name, poster in zip(names, posters):
 
-        st.markdown(
-            f"""
-            <div style="
-                display: flex;
-                align-items: center;
-                gap: 20px;
-                margin-bottom: 25px;
-                padding: 10px;
-            ">
-                <img src="{poster}" style="
-                    width: 100px;
-                    height: 145px;
-                    object-fit: cover;
-                    border-radius: 8px;
-                    flex-shrink: 0;
-                ">
-                <div style="
-                    font-size: 22px;
-                    font-weight: 600;
-                ">
-                    {name}
-                </div>
+        movie_html += f'''
+            <div class="movie-card">
+                <img src="{poster}" alt="{name}">
+                <h3>{name}</h3>
             </div>
-            """,
-            unsafe_allow_html=True
-        )
+        '''
 
-        st.divider()
+    movie_html += '</div>'
 
+    st.html(movie_html)
